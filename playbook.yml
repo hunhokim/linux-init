@@ -1,0 +1,43 @@
+---
+- name: Install necessary packages
+  hosts: all
+  become: true
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install packages
+      apt:
+        name:
+          - build-essential   # includes gcc, g++, make, etc.
+          - python3-venv
+          - unzip
+        state: present
+
+- name: Install Neovim from GitHub
+  hosts: all
+  tasks:
+    - name: Download Neovim release
+      get_url:
+        url: https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+        dest: /tmp/nvim.tar.gz
+
+    - name: Extract Neovim
+      unarchive:
+        src: /tmp/nvim.tar.gz
+        dest: /tmp
+        remote_src: yes
+
+    - name: Copy extracted files into the local path
+      copy:
+        src: /tmp/nvim-linux-x86_64/
+        dest: "{{ local_path }}/bin"
+        remote_src: yes
+
+    - name: Ensure Neovim source is cloned
+      git:
+        repo: https://github.com/hunhokim/nvim
+        dest: "{{ ansible_facts['env']['HOME'] }}/.config/nvim"
+        version: master   # could be 'master', 'main', or a tag/commit
+        update: yes       # pull latest changes if repo already exists
