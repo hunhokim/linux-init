@@ -32,7 +32,7 @@
     - name: Copy extracted files into the local path
       copy:
         src: /tmp/nvim-linux-x86_64/
-        dest: "{{ local_path }}/bin"
+        dest: "{{ local_path }}"
         remote_src: yes
 
     - name: Ensure Neovim source is cloned
