@@ -92,6 +92,34 @@
         version: master   # could be 'master', 'main', or a tag/commit
         update: yes       # pull latest changes if repo already exists
 
+- name: Install lazygit from GitHub
+  hosts: all
+  tasks:
+    - name: Download lazygit binary
+      get_url:
+        url: https://github.com/jesseduffield/lazygit/releases/download/v0.59.0/lazygit_0.59.0_linux_x86_64.tar.gz
+        dest: /tmp/lazygit.tar.gz
+
+    - name: Ensure that /tmp/lazygit directory exists
+      ansible.builtin.file:
+        path: /tmp/lazygit
+        state: directory
+        mode: '0755'
+
+    - name: Extract lazygit
+      unarchive:
+        src: /tmp/lazygit.tar.gz
+        dest: /tmp/lazygit
+        remote_src: yes
+
+    - name: Move lazygit binary to /usr/local/bin
+      become: yes
+      copy:
+        remote_src: yes
+        src: /tmp/lazygit/lazygit
+        dest: /usr/local/bin/lazygit
+        mode: '0755'
+
 - name: Install Starship prompt
   hosts: all
   tasks:
