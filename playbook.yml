@@ -129,6 +129,10 @@
       args:
         creates: /usr/local/bin/starship
 
+    - name: Apply pure prompt configuration
+      ansible.builtin.shell: |
+        starship preset pure-preset -o {{ ansible_facts['env']['HOME'] }}/.config/starship.toml
+
 - name: Ensure Starship is initialized in bash
   hosts: all
   tasks:
